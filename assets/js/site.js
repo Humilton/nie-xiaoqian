@@ -76,6 +76,75 @@ tg.onclick=function(){
 $('.scrim').onclick=function(){d.body.classList.remove('drawer-open');syncToggle()};
 d.addEventListener('keydown',function(e){if(e.key==='Escape'){d.body.classList.remove('drawer-open');syncToggle()}});
 
+/* 收藏 / 最近 / 常用（存本机）：故事页记录阅读，目录页 全部/常用/收藏/最近 筛选 */
+function jstore(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');
+ localStorage.setItem(k,JSON.stringify(v))}catch(e){}return null}
+var favs=jstore('book_fav')||[],reads=jstore('book_read')||{};
+function isFav(u){return favs.indexOf(u)>-1}
+function toggleFav(u){var i=favs.indexOf(u);
+ if(i>-1)favs.splice(i,1);else favs.push(u);jstore('book_fav',favs);return i<0}
+function starBtn(u){var b=el('button','fav'+(isFav(u)?' on':''),isFav(u)?'★':'☆');
+ b.type='button';b.setAttribute('data-fav',u);
+ b.setAttribute('aria-label',isFav(u)?'取消收藏':'收藏');return b}
+d.addEventListener('click',function(e){
+ var b=e.target.closest?e.target.closest('[data-fav]'):null;if(!b)return;
+ var on=toggleFav(b.getAttribute('data-fav'));
+ all('[data-fav="'+b.getAttribute('data-fav')+'"]').forEach(function(x){
+  x.classList.toggle('on',on);x.textContent=on?'★':'☆';
+  x.setAttribute('aria-label',on?'取消收藏':'收藏')});
+ if(window.__bookFilter)window.__bookFilter();
+});
+if(story){
+ var u=location.pathname,title=($('h1',story)||{}).textContent||'';
+ var r=reads[u]||{c:0};r.t=title;r.ts=Date.now();r.c++;reads[u]=r;jstore('book_read',reads);
+ var tools=$('.tools',story);
+ if(tools){var sb=starBtn(u);sb.style.fontSize='22px';tools.appendChild(sb)}
+}
+var isDir=$('.bookhead')||$('.ptitle');
+if(isDir){
+ var wrap=$('.wrap'),lis=all('.rows li',wrap).filter(function(li){return $('a',li)});
+ lis.forEach(function(li){li.appendChild(starBtn($('a',li).getAttribute('href')))});
+ var groups=all('.sec,.rows',wrap);
+ var bar=el('div','filters');bar.setAttribute('role','group');bar.setAttribute('aria-label','目录筛选');
+ var flat=el('ol','rows');flat.hidden=true;
+ var note=el('p','empty-note');note.hidden=true;
+ var cur='all',btns={};
+ function match(kind,url){
+  if(kind==='fav')return isFav(url);
+  if(kind==='recent')return !!reads[url];
+  if(kind==='common')return reads[url]&&reads[url].c>=2;
+  return true;
+ }
+ function apply(){
+  var counts={all:lis.length,common:0,fav:0,recent:0};
+  lis.forEach(function(li){var url=$('a',li).getAttribute('href');
+   ['common','fav','recent'].forEach(function(k){if(match(k,url))counts[k]++})});
+  Object.keys(btns).forEach(function(k){
+   btns[k].classList.toggle('on',k===cur);
+   btns[k].innerHTML=btns[k].getAttribute('data-label')+'<small>'+counts[k]+'</small>'});
+  if(cur==='all'){groups.forEach(function(g){g.hidden=false});
+   flat.hidden=true;note.hidden=true;return}
+  groups.forEach(function(g){g.hidden=true});
+  var sel=lis.filter(function(li){return match(cur,$('a',li).getAttribute('href'))});
+  sel.sort(function(x,y){var a=reads[$('a',x).getAttribute('href')]||{ts:0,c:0},
+   b=reads[$('a',y).getAttribute('href')]||{ts:0,c:0};
+   return cur==='common'?b.c-a.c:b.ts-a.ts});
+  flat.innerHTML='';
+  sel.forEach(function(li){flat.appendChild(li.cloneNode(true))});
+  flat.hidden=!sel.length;
+  note.hidden=!!sel.length;
+  note.textContent=cur==='fav'?'还没有收藏，点篇名右边的 ☆ 就能收藏。':
+   cur==='recent'?'还没有读过这一页的篇目，读过的会出现在这里。':
+   '读过两次以上的篇目会出现在这里。';
+ }
+ [['all','全部'],['common','常用'],['fav','收藏'],['recent','最近']].forEach(function(f){
+  var b=el('button');b.type='button';b.setAttribute('data-label',f[1]);
+  b.onclick=function(){cur=f[0];apply()};btns[f[0]]=b;bar.appendChild(b)});
+ var anchor=$('.sec',wrap)||$('.rows',wrap);
+ wrap.insertBefore(bar,anchor);wrap.insertBefore(flat,anchor);wrap.insertBefore(note,anchor);
+ window.__bookFilter=apply;apply();
+}
+
 /* 简短章节目录：侧栏只列 书 → 部/卷（带篇数），不铺全部篇目；搜索仍搜全站篇名 */
 var BOOK_COLORS=['#2F6B2F','#D4503A','#E67E22','#8B5CF6'];
 fetch('/assets/nav.json').then(function(r){return r.json()}).then(function(n){
