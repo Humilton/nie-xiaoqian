@@ -99,12 +99,22 @@ body.nav-closed .main{margin-left:0}
 .card h3{margin:0;font:700 20px var(--serif);color:var(--c,var(--accent))}
 .card .by{margin:2px 0 8px}
 .card p{margin:0}
-.rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--border)}
-.rows li{border-bottom:1px solid var(--border)}
-.rows a{display:flex;gap:14px;align-items:baseline;min-height:48px;padding:10px 6px;color:var(--ink);border-radius:6px}
-.rows a:hover{background:var(--chip);text-decoration:none}
-.rows .no{min-width:2.6em;font:700 17px var(--serif);color:var(--accent);font-variant-numeric:tabular-nums}
-.rows .bk{margin-left:auto;font-size:14px;color:var(--ink-soft)}
+/* 目录：高密度胶囊排布（PC 按篇名长度排，手机每行 2 个），同 dev.xpai.top */
+.rows{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.rows li{display:inline-flex;align-items:center;border:1px solid var(--border);border-radius:999px;background:var(--card);box-shadow:var(--shadow);transition:transform .12s,border-color .12s}
+.rows li:hover{border-color:var(--accent);transform:translateY(-1px)}
+.rows a{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:5px 2px 5px 8px;color:var(--ink);font-size:15px;white-space:nowrap}
+.rows a:hover{text-decoration:none}
+.rows .no{background:var(--badge-bg);color:var(--badge-text);border-radius:999px;padding:1px 7px;font:700 12px var(--sans);font-variant-numeric:tabular-nums}
+.rows .bk{font-size:12px;color:var(--ink-soft)}
+.fav{flex:none;border:0;background:none;cursor:pointer;font-size:16px;line-height:1;padding:6px 8px 6px 2px;color:#C9C2A3}
+.fav.on{color:#D99400}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.filters button{border:1px solid var(--border);background:var(--card);cursor:pointer;font:700 14px var(--sans);min-height:38px;padding:0 16px;border-radius:999px;color:var(--ink-soft);box-shadow:var(--shadow)}
+.filters button:hover{border-color:var(--accent);color:var(--ink)}
+.filters button.on{background:var(--btn);border-color:var(--btn);color:#fff}
+.filters button small{font-weight:400;opacity:.8;margin-left:4px}
+.empty-note{margin:18px 0;color:var(--ink-soft);font-size:15px}
 #homeq{margin-bottom:12px}
 .bookhead{display:grid;grid-template-columns:130px 1fr;gap:20px;align-items:start;margin-bottom:8px}
 .bookhead img{width:130px;aspect-ratio:3/4;object-fit:cover;border:1px solid var(--border);border-radius:12px}
@@ -164,6 +174,10 @@ body.drawer-open .scrim{display:block;position:fixed;inset:0;top:var(--topbar);b
 .bookhead{grid-template-columns:96px 1fr}
 .bookhead img{width:96px}
 .pager a{max-width:48%}
+.rows{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rows li{width:100%;min-width:0}
+.rows a{flex:1;min-width:0}
+.rows .nm{overflow:hidden;text-overflow:ellipsis}
 .top-name{font-size:16px}
 .theme-toggle{display:inline-grid;place-items:center;width:44px;height:44px;border:0;border-radius:10px;background:transparent;cursor:pointer}
 .theme-toggle i{width:24px;height:24px;border-radius:50%;border:2px solid #FFFDF5;box-shadow:0 0 0 2px var(--accent);display:block}
