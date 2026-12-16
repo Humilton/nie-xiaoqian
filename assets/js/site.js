@@ -122,7 +122,9 @@ if(isDir){
   Object.keys(btns).forEach(function(k){
    btns[k].classList.toggle('on',k===cur);
    btns[k].innerHTML=btns[k].getAttribute('data-label')+'<small>'+counts[k]+'</small>'});
-  if(cur==='all'){groups.forEach(function(g){g.hidden=false});
+  if(cur==='all'){groups.forEach(function(g){
+    var prev=g.previousElementSibling;
+    g.hidden=!!(g.classList.contains('rows')&&prev&&prev.classList.contains('folded'))});
    flat.hidden=true;note.hidden=true;return}
   groups.forEach(function(g){g.hidden=true});
   var sel=lis.filter(function(li){return match(cur,$('a',li).getAttribute('href'))});
@@ -140,6 +142,21 @@ if(isDir){
  [['all','全部'],['common','常用'],['fav','收藏'],['recent','最近']].forEach(function(f){
   var b=el('button');b.type='button';b.setAttribute('data-label',f[1]);
   b.onclick=function(){cur=f[0];apply()};btns[f[0]]=b;bar.appendChild(b)});
+ /* 卷/部可折叠：标题右侧箭头收起/展开本组篇目，记住状态 */
+ var folds=jstore('book_fold')||{};
+ all('.sec',wrap).forEach(function(sec){
+  var rows=sec.nextElementSibling;
+  if(!rows||!rows.classList.contains('rows'))return;
+  var key=location.pathname+'|'+sec.textContent.trim();
+  var btn=el('button','sec-toggle','▾');btn.type='button';
+  btn.setAttribute('aria-label','折叠或展开本组');
+  function setFold(f){sec.classList.toggle('folded',f);rows.hidden=f;
+   btn.setAttribute('aria-expanded',String(!f))}
+  setFold(!!folds[key]);
+  btn.onclick=function(){var f=!sec.classList.contains('folded');
+   setFold(f);if(f)folds[key]=1;else delete folds[key];jstore('book_fold',folds)};
+  sec.appendChild(btn);
+ });
  var anchor=$('.sec',wrap)||$('.rows',wrap);
  wrap.insertBefore(bar,anchor);wrap.insertBefore(flat,anchor);wrap.insertBefore(note,anchor);
  window.__bookFilter=apply;apply();

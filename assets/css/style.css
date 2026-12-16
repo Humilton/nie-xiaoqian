@@ -115,6 +115,8 @@ body.nav-closed .main{margin-left:0}
 .filters button.on{background:var(--btn);border-color:var(--btn);color:#fff}
 .filters button small{font-weight:400;opacity:.8;margin-left:4px}
 .empty-note{margin:18px 0;color:var(--ink-soft);font-size:15px}
+.sec-toggle{flex:none;margin-left:6px;width:36px;height:36px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--accent);font-size:15px;cursor:pointer;transition:transform .2s}
+.sec.folded .sec-toggle{transform:rotate(-90deg)}
 #homeq{margin-bottom:12px}
 .bookhead{display:grid;grid-template-columns:130px 1fr;gap:20px;align-items:start;margin-bottom:8px}
 .bookhead img{width:130px;aspect-ratio:3/4;object-fit:cover;border:1px solid var(--border);border-radius:12px}
@@ -174,6 +176,9 @@ body.drawer-open .scrim{display:block;position:fixed;inset:0;top:var(--topbar);b
 .bookhead{grid-template-columns:96px 1fr}
 .bookhead img{width:96px}
 .pager a{max-width:48%}
+.filters{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.filters button{padding:0 2px;font-size:14px;white-space:nowrap;min-height:40px}
+.filters button small{margin-left:2px}
 .rows{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .rows li{width:100%;min-width:0}
 .rows a{flex:1;min-width:0}
