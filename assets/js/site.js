@@ -162,24 +162,34 @@ if(isDir){
  window.__bookFilter=apply;apply();
 }
 
-/* 简短章节目录：侧栏只列 书 → 部/卷（带篇数），不铺全部篇目；搜索仍搜全站篇名 */
+/* 简短章节目录：侧栏只列 书 → 部/卷（带篇数），不铺全部篇目；搜索仍搜全站篇名。
+   目录数据 toc.json 很小、每页加载；全站搜索索引 search.json 较大，
+   只在用户第一次点搜索框时才加载，不拖慢每页打开。 */
 var BOOK_COLORS=['#2F6B2F','#D4503A','#E67E22','#8B5CF6'];
-fetch('/assets/nav.json').then(function(r){return r.json()}).then(function(n){
- var nav=$('#nav'),p=location.pathname.replace(/index\.html$/,''),items=[],toc=el('ul','toc');
+var items=null,searchLoading=null;
+function loadSearch(){
+ if(items)return Promise.resolve(items);
+ if(!searchLoading)searchLoading=fetch('/assets/search.json').then(function(r){return r.json()}).then(function(n){
+  items=n.i.map(function(i){return{n:i[0],t:i[1],u:i[2],b:i[3],
+   k:(pad(i[0])+' '+i[1]+' '+i[3]).toLowerCase()}});
+  return items;
+ }).catch(function(){searchLoading=null;return[]});
+ return searchLoading;
+}
+fetch('/assets/toc.json').then(function(r){return r.json()}).then(function(n){
+ var nav=$('#nav'),p=location.pathname.replace(/index\.html$/,''),toc=el('ul','toc');
+ var mnum=p.match(/-(\d+)-/),num=mnum?parseInt(mnum[1],10):null;
  n.b.forEach(function(b,bi){
-  var total=0;b.s.forEach(function(s){total+=s.i.length;
-   s.i.forEach(function(i){items.push({n:i[0],t:i[1],u:i[2],b:b.t,su:s.u,
-    k:(pad(i[0])+' '+i[1]+' '+b.t).toLowerCase()})})});
-  var curSec=null;
-  items.forEach(function(it){if(it.u===p)curSec=it.su});
+  var inBook=(p===b.u||p.indexOf(b.u)===0);
   var li=el('li','toc-book');li.style.setProperty('--c',BOOK_COLORS[bi%4]);
-  var a=el('a','',b.t);a.href=b.u;a.appendChild(el('small','',total+' 篇'));
-  if(p===b.u||p.indexOf(b.u)===0)a.className='cur';
+  var a=el('a','',b.t);a.href=b.u;a.appendChild(el('small','',b.n+' 篇'));
+  if(inBook)a.className='cur';
   li.appendChild(a);
   var sub=el('ul','toc-sub');
   b.s.forEach(function(s){var sl=el('li'),sa=el('a','',s.t);sa.href=s.u;
-   sa.appendChild(el('small','',s.i.length+' 篇'));
-   if(p===s.u||curSec===s.u){sa.className='cur';sa.setAttribute('aria-current','page')}
+   sa.appendChild(el('small','',s.n+' 篇'));
+   var cur=(p===s.u)||(inBook&&num!==null&&s.r.some(function(r){return num>=r[0]&&num<=r[1]}));
+   if(cur){sa.className='cur';sa.setAttribute('aria-current','page')}
    sa.onclick=function(){d.body.classList.remove('drawer-open');syncToggle()};
    sl.appendChild(sa);sub.appendChild(sl)});
   li.appendChild(sub);toc.appendChild(li);
@@ -189,6 +199,7 @@ fetch('/assets/nav.json').then(function(r){return r.json()}).then(function(n){
  var q=$('#navq');
  function search(v,box,limit){
   box.innerHTML='';if(!v)return 0;
+  if(!items){loadSearch().then(function(){if(box===res)q.oninput();else{var hq=$('#homeq');if(hq)hq.oninput()}});return 0}
   var m=items.filter(function(it){return it.k.indexOf(v)>-1}).slice(0,limit);
   if(!m.length){var e=el('li');e.appendChild(el('a','','没有找到相关篇目'));box.appendChild(e);return 0}
   m.forEach(function(it){var li=el('li'),a=el('a');a.href=it.u;
@@ -196,11 +207,13 @@ fetch('/assets/nav.json').then(function(r){return r.json()}).then(function(n){
    a.appendChild(el('span','bk',it.b));li.appendChild(a);box.appendChild(li)});
   return m.length;
  }
+ q.onfocus=function(){loadSearch()};
  q.oninput=function(){var v=q.value.trim().toLowerCase();
   toc.hidden=!!v;res.hidden=!v;search(v,res,60);
   var hq=$('#homeq'),hr=$('#homeres');
   if(hq&&hq.value!==q.value){hq.value=q.value;search(v,hr,40)}};
  var hq=$('#homeq'),hr=$('#homeres');
- if(hq)hq.oninput=function(){search(hq.value.trim().toLowerCase(),hr,40)};
+ if(hq){hq.onfocus=function(){loadSearch()};
+  hq.oninput=function(){search(hq.value.trim().toLowerCase(),hr,40)}}
 }).catch(function(){});
 })();
