@@ -5,7 +5,7 @@ function $(s,r){return (r||d).querySelector(s)}
 function all(s,r){return Array.prototype.slice.call((r||d).querySelectorAll(s))}
 function el(t,c,x){var n=d.createElement(t);if(c)n.className=c;if(x)n.textContent=x;return n}
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null}
-function pad(n){return ('000'+n).slice(-3)}
+function pad(n){return n?('000'+n).slice(-3):''}
 
 /* 顶栏共用控件（全站一份）：主题色点 + 字号两档。
    旧页面 HTML 没有这些节点时由本脚本补上；新模板已带时不重复加。 */
